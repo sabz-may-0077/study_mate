@@ -22,6 +22,10 @@ private slots:
 
     void onPushButton_2Clicked();
 
+    void onPercentButtonClicked();
+
+    void onGpaButtonClicked();
+
 private:
     Ui::MainWindow *ui;
 };

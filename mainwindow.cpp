@@ -1,11 +1,15 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
+#include <QInputDialog>
+#include <QMessageBox>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+    connect(ui->gpaButton, &QPushButton::clicked, this, &MainWindow::onGpaButtonClicked);
+    connect(ui->percentButton, &QPushButton::clicked, this, &MainWindow::onPercentButtonClicked);
     connect(ui->pushButton_2, &QPushButton::clicked, this, &MainWindow::onPushButton_2Clicked);
     setWindowTitle("StudyMate ♡");
     setStyleSheet(
@@ -50,5 +54,47 @@ void MainWindow::onPushButton_2Clicked()
                    + ui->priorityBox->currentText();
     ui->taskList->addItem(line);
     ui->taskEdit->clear();
+}
+
+
+void MainWindow::onPercentButtonClicked()
+{
+    bool ok1, ok2;
+    double got = QInputDialog::getDouble(this, "Percentage", "Marks you got:", 0, 0, 100000, 2, &ok1);
+    if (!ok1) {
+        return;
+    }
+    double total = QInputDialog::getDouble(this, "Percentage", "Total marks:", 100, 1, 100000, 2, &ok2);
+    if (!ok2) {
+        return;
+    }
+    double percent = got / total * 100;
+    QMessageBox::information(this, "Result", QString::number(percent, 'f', 2) + " %");
+}
+
+
+void MainWindow::onGpaButtonClicked()
+{
+    bool ok;
+    int n = QInputDialog::getInt(this, "GPA", "How many courses?", 5, 1, 12, 1, &ok);
+    if (!ok) {
+        return;
+    }
+    double totalPoints = 0;
+    double totalCredits = 0;
+    for (int i = 1; i <= n; i++) {
+        double gp = QInputDialog::getDouble(this, "GPA", "Course " + QString::number(i) + " grade points (0-4):", 0, 0, 4, 2, &ok);
+        if (!ok) {
+            return;
+        }
+        double ch = QInputDialog::getDouble(this, "GPA", "Course " + QString::number(i) + " credit hours:", 3, 0.5, 6, 1, &ok);
+        if (!ok) {
+            return;
+        }
+        totalPoints += gp * ch;
+        totalCredits += ch;
+    }
+    double gpa = totalPoints / totalCredits;
+    QMessageBox::information(this, "Your GPA", QString::number(gpa, 'f', 2));
 }
 
