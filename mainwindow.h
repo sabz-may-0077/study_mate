@@ -26,7 +26,16 @@ private slots:
 
     void onGpaButtonClicked();
 
+
+    void onStartButtonClicked();
+
+    void onResetButtonClicked();
+
 private:
     Ui::MainWindow *ui;
+    QTimer *timer;
+    int secondsLeft;
+    int totalSeconds;
+    void tick();
 };
 #endif // MAINWINDOW_H

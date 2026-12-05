@@ -2,12 +2,29 @@
 #include "ui_mainwindow.h"
 #include <QInputDialog>
 #include <QMessageBox>
+#include <QTimer>
+#include <QSpinBox>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+    connect(ui->resetButton, &QPushButton::clicked, this, &MainWindow::onResetButtonClicked);
+    connect(ui->startButton, &QPushButton::clicked, this, &MainWindow::onStartButtonClicked);
+    totalSeconds = 25 * 60;
+    secondsLeft = totalSeconds;
+    timer = new QTimer(this);
+    connect(timer, &QTimer::timeout, this, &MainWindow::tick);
+    connect(ui->minutesBox, &QSpinBox::valueChanged, this, [this](int m) {
+        if (timer->isActive()) {
+            return;
+        }
+        totalSeconds = m * 60;
+        secondsLeft = totalSeconds;
+        ui->timerLabel->setText(QString("%1:00").arg(m, 2, 10, QChar('0')));
+    });
+
     connect(ui->gpaButton, &QPushButton::clicked, this, &MainWindow::onGpaButtonClicked);
     connect(ui->percentButton, &QPushButton::clicked, this, &MainWindow::onPercentButtonClicked);
     connect(ui->pushButton_2, &QPushButton::clicked, this, &MainWindow::onPushButton_2Clicked);
@@ -96,5 +113,40 @@ void MainWindow::onGpaButtonClicked()
     }
     double gpa = totalPoints / totalCredits;
     QMessageBox::information(this, "Your GPA", QString::number(gpa, 'f', 2));
+}
+
+void MainWindow::tick()
+{
+    secondsLeft--;
+    int m = secondsLeft / 60;
+    int s = secondsLeft % 60;
+    ui->timerLabel->setText(QString("%1:%2").arg(m, 2, 10, QChar('0')).arg(s, 2, 10, QChar('0')));
+    if (secondsLeft <= 0) {
+        timer->stop();
+            ui->startButton->setText("Start");
+        secondsLeft = totalSeconds;
+        ui->timerLabel->setText(QString("%1:00").arg(totalSeconds / 60, 2, 10, QChar('0')));
+        QMessageBox::information(this, "Pomodoro", "Time's up! Take a break.");
+    }
+}
+
+void MainWindow::onStartButtonClicked()
+{
+    if (timer->isActive()) {
+        timer->stop();
+        ui->startButton->setText("Start");
+    } else {
+        timer->start(1000);
+        ui->startButton->setText("Pause");
+    }
+}
+
+
+void MainWindow::onResetButtonClicked()
+{
+    timer->stop();
+    secondsLeft = totalSeconds;
+    ui->timerLabel->setText(QString("%1:00").arg(totalSeconds / 60, 2, 10, QChar('0')));
+    ui->startButton->setText("Start");
 }
 
