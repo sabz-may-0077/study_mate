@@ -10,6 +10,7 @@ MainWindow::MainWindow(QWidget *parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+    connect(ui->doneButton, &QPushButton::clicked, this, &MainWindow::onDoneButtonClicked);
     connect(ui->resetButton, &QPushButton::clicked, this, &MainWindow::onResetButtonClicked);
     connect(ui->startButton, &QPushButton::clicked, this, &MainWindow::onStartButtonClicked);
     totalSeconds = 25 * 60;
@@ -71,6 +72,7 @@ void MainWindow::onPushButton_2Clicked()
                    + ui->priorityBox->currentText();
     ui->taskList->addItem(line);
     ui->taskEdit->clear();
+    updateProgress();
 }
 
 
@@ -150,3 +152,34 @@ void MainWindow::onResetButtonClicked()
     ui->startButton->setText("Start");
 }
 
+
+void MainWindow::onDoneButtonClicked()
+{
+    QListWidgetItem *item = ui->taskList->currentItem();
+    if (item == nullptr) {
+        return;
+    }
+    QString text = item->text();
+    if (text.endsWith(" ✓")) {
+        return;
+    }
+    item->setText(text + " ✓");
+    updateProgress();
+}
+
+
+void MainWindow::updateProgress()
+{
+    int total = ui->taskList->count();
+    int done = 0;
+    for (int i = 0; i < total; i++) {
+        if (ui->taskList->item(i)->text().endsWith(" ✓")) {
+            done++;
+        }
+    }
+    int percent = 0;
+    if (total > 0) {
+        percent = done * 100 / total;
+    }
+    ui->progressBar->setValue(percent);
+}

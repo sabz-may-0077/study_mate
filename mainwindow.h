@@ -31,11 +31,14 @@ private slots:
 
     void onResetButtonClicked();
 
+    void onDoneButtonClicked();
+
 private:
     Ui::MainWindow *ui;
     QTimer *timer;
     int secondsLeft;
     int totalSeconds;
     void tick();
+    void updateProgress();
 };
 #endif // MAINWINDOW_H
