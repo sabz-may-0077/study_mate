@@ -33,6 +33,8 @@ private slots:
 
     void onDoneButtonClicked();
 
+    void onPushButton_3Clicked();
+
 private:
     Ui::MainWindow *ui;
     QTimer *timer;
