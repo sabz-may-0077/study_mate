@@ -11,6 +11,7 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
     connect(ui->doneButton, &QPushButton::clicked, this, &MainWindow::onDoneButtonClicked);
+    connect(ui->deleteButton, &QPushButton::clicked, this, &MainWindow::onDeleteButtonClicked);
     connect(ui->resetButton, &QPushButton::clicked, this, &MainWindow::onResetButtonClicked);
     connect(ui->startButton, &QPushButton::clicked, this, &MainWindow::onStartButtonClicked);
     totalSeconds = 25 * 60;
@@ -50,6 +51,7 @@ void MainWindow::onPushButtonClicked()
 {
     QString name = ui->lineEdit->text();
     if (name == "") {
+        QMessageBox::warning(this, "Add Subject", "Please type a subject name.");
         return;
     }
     ui->listWidget->addItem(name);
@@ -62,10 +64,12 @@ void MainWindow::onPushButton_2Clicked()
 {
     QString topic = ui->taskEdit->text();
     if (topic == "") {
+        QMessageBox::warning(this, "Add Task", "Please type a topic.");
         return;
     }
     QString subject = ui->subjectBox->currentText();
     if (subject == "") {
+        QMessageBox::warning(this, "Add Task", "Please add a subject first.");
         return;
     }
 QString line = subject + " | " + topic + " | "                   + ui->dateEdit->date().toString("dd-MM-yyyy") + " | "
@@ -192,5 +196,21 @@ void MainWindow::updateProgress()
 void MainWindow::onPushButton_3Clicked()
 {
 
+}
+
+
+void MainWindow::onDeleteButtonClicked()
+{
+    int row = ui->taskTable->currentRow();
+    if (row < 0) {
+        QMessageBox::warning(this, "Delete Task", "Please click a task row first.");
+        return;
+    }
+    QMessageBox::StandardButton answer = QMessageBox::question(
+        this, "Delete Task", "Are you sure you want to delete this task?");
+    if (answer == QMessageBox::Yes) {
+        ui->taskTable->removeRow(row);
+        updateProgress();
+    }
 }
 

@@ -177,7 +177,7 @@
        </rect>
       </property>
       <property name="text">
-       <string>Mark done</string>
+       <string>mark done</string>
       </property>
      </widget>
      <widget class="QComboBox" name="priorityBox">
@@ -281,6 +281,19 @@
         <width>76</width>
         <height>26</height>
        </rect>
+      </property>
+     </widget>
+     <widget class="QPushButton" name="deleteButton">
+      <property name="geometry">
+       <rect>
+        <x>600</x>
+        <y>60</y>
+        <width>93</width>
+        <height>29</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>delete</string>
       </property>
      </widget>
     </widget>

@@ -33,6 +33,8 @@ private slots:
 
     void onDoneButtonClicked();
 
+    void onDeleteButtonClicked();
+
     void onPushButton_3Clicked();
 
 private:
