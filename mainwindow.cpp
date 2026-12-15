@@ -53,6 +53,7 @@ void MainWindow::onPushButtonClicked()
         return;
     }
     ui->listWidget->addItem(name);
+    ui->subjectBox->addItem(name);
     ui->lineEdit->clear();
 }
 
@@ -63,13 +64,19 @@ void MainWindow::onPushButton_2Clicked()
     if (topic == "") {
         return;
     }
-    QListWidgetItem *subjectItem = ui->listWidget->currentItem();
-    if (subjectItem == nullptr) {
+    QString subject = ui->subjectBox->currentText();
+    if (subject == "") {
         return;
     }
-    QString line = subjectItem->text() + " | " + topic + " | "
-                   + ui->dateEdit->date().toString("dd-MM-yyyy") + " | "
-                   + ui->priorityBox->currentText();
+QString line = subject + " | " + topic + " | "                   + ui->dateEdit->date().toString("dd-MM-yyyy") + " | "
+                   + ui->priorityBox->currentText();int row = ui->taskTable->rowCount();
+    ui->taskTable->insertRow(row);
+    ui->taskTable->setItem(row, 0, new QTableWidgetItem(subject));
+    ui->taskTable->setItem(row, 1, new QTableWidgetItem(topic));
+    ui->taskTable->setItem(row, 2, new QTableWidgetItem(ui->dateEdit->date().toString("dd-MM-yyyy")));
+    ui->taskTable->setItem(row, 3, new QTableWidgetItem(ui->priorityBox->currentText()));
+    ui->taskTable->setItem(row, 4, new QTableWidgetItem("Pending"));
+
     ui->taskList->addItem(line);
     ui->taskEdit->clear();
     updateProgress();
@@ -156,32 +163,30 @@ void MainWindow::onResetButtonClicked()
 void MainWindow::onDoneButtonClicked()
 {
     QListWidgetItem *item = ui->taskList->currentItem();
-    if (item == nullptr) {
+    int row = ui->taskTable->currentRow();
+    if (row < 0) {
+        QMessageBox::warning(this, "Mark Done", "Please click a task row first.");
         return;
     }
-    QString text = item->text();
-    if (text.endsWith(" ✓")) {
-        return;
-    }
-    item->setText(text + " ✓");
+    ui->taskTable->item(row, 4)->setText("Done");
     updateProgress();
 }
 
 
 void MainWindow::updateProgress()
 {
-    int total = ui->taskList->count();
+    int total = ui->taskTable->rowCount();
     int done = 0;
     for (int i = 0; i < total; i++) {
-        if (ui->taskList->item(i)->text().endsWith(" ✓")) {
+        if (ui->taskTable->item(i, 4)->text() == "Done") {
             done++;
         }
     }
-    int percent = 0;
-    if (total > 0) {
-        percent = done * 100 / total;
+    if (total == 0) {
+        ui->progressBar->setValue(0);
+    } else {
+        ui->progressBar->setValue(done * 100 / total);
     }
-    ui->progressBar->setValue(percent);
 }
 
 void MainWindow::onPushButton_3Clicked()

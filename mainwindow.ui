@@ -24,7 +24,7 @@
      </rect>
     </property>
     <property name="currentIndex">
-     <number>0</number>
+     <number>2</number>
     </property>
     <widget class="QWidget" name="tab">
      <attribute name="title">
@@ -160,8 +160,8 @@
      <widget class="QLineEdit" name="taskEdit">
       <property name="geometry">
        <rect>
-        <x>300</x>
-        <y>65</y>
+        <x>190</x>
+        <y>20</y>
         <width>150</width>
         <height>26</height>
        </rect>
@@ -170,8 +170,8 @@
      <widget class="QPushButton" name="doneButton">
       <property name="geometry">
        <rect>
-        <x>630</x>
-        <y>183</y>
+        <x>600</x>
+        <y>20</y>
         <width>93</width>
         <height>29</height>
        </rect>
@@ -183,8 +183,8 @@
      <widget class="QComboBox" name="priorityBox">
       <property name="geometry">
        <rect>
-        <x>210</x>
-        <y>63</y>
+        <x>360</x>
+        <y>20</y>
         <width>80</width>
         <height>26</height>
        </rect>
@@ -208,8 +208,8 @@
      <widget class="QListWidget" name="taskList">
       <property name="geometry">
        <rect>
-        <x>300</x>
-        <y>143</y>
+        <x>710</x>
+        <y>20</y>
         <width>256</width>
         <height>192</height>
        </rect>
@@ -218,8 +218,8 @@
      <widget class="QDateEdit" name="dateEdit">
       <property name="geometry">
        <rect>
-        <x>570</x>
-        <y>65</y>
+        <x>470</x>
+        <y>20</y>
         <width>116</width>
         <height>26</height>
        </rect>
@@ -228,14 +228,59 @@
      <widget class="QPushButton" name="pushButton_2">
       <property name="geometry">
        <rect>
-        <x>300</x>
-        <y>100</y>
+        <x>30</x>
+        <y>20</y>
         <width>93</width>
         <height>29</height>
        </rect>
       </property>
       <property name="text">
        <string>Add Text</string>
+      </property>
+     </widget>
+     <widget class="QTableWidget" name="taskTable">
+      <property name="geometry">
+       <rect>
+        <x>20</x>
+        <y>110</y>
+        <width>641</width>
+        <height>421</height>
+       </rect>
+      </property>
+      <column>
+       <property name="text">
+        <string>subject</string>
+       </property>
+      </column>
+      <column>
+       <property name="text">
+        <string>topic</string>
+       </property>
+      </column>
+      <column>
+       <property name="text">
+        <string>deadline</string>
+       </property>
+      </column>
+      <column>
+       <property name="text">
+        <string>priority</string>
+       </property>
+      </column>
+      <column>
+       <property name="text">
+        <string>status</string>
+       </property>
+      </column>
+     </widget>
+     <widget class="QComboBox" name="subjectBox">
+      <property name="geometry">
+       <rect>
+        <x>30</x>
+        <y>60</y>
+        <width>76</width>
+        <height>26</height>
+       </rect>
       </property>
      </widget>
     </widget>
