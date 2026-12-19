@@ -16,6 +16,34 @@ MainWindow::MainWindow(QWidget *parent)
     ui->setupUi(this);
     connect(ui->doneButton, &QPushButton::clicked, this, &MainWindow::onDoneButtonClicked);
     connect(ui->deleteButton, &QPushButton::clicked, this, &MainWindow::onDeleteButtonClicked);
+    connect(ui->editButton, &QPushButton::clicked, this, [this]() {
+        int row = ui->taskTable->currentRow();
+        if (row < 0) {
+            QMessageBox::warning(this, "Edit Task", "Please click a task row first.");
+            return;
+        }
+        bool ok;
+        QString topic = QInputDialog::getText(this, "Edit Task", "New topic:",
+                                              QLineEdit::Normal, ui->taskTable->item(row, 1)->text(), &ok);
+        if (!ok) {
+            return;
+        }
+        if (topic == "") {
+            QMessageBox::warning(this, "Edit Task", "Topic cannot be empty.");
+            return;
+        }
+        ui->taskTable->item(row, 1)->setText(topic);
+    });
+
+    ui->statusFilter->addItems({"All", "Pending", "Done"});
+    connect(ui->statusFilter, &QComboBox::currentTextChanged, this, [this](const QString &choice) {
+        for (int i = 0; i < ui->taskTable->rowCount(); i++) {
+            bool show = (choice == "All") || (ui->taskTable->item(i, 4)->text() == choice);
+            ui->taskTable->setRowHidden(i, !show);
+        }
+    });
+
+
     connect(ui->searchEdit, &QLineEdit::textChanged, this, [this](const QString &text) {
         for (int i = 0; i < ui->taskTable->rowCount(); i++) {
             bool match = ui->taskTable->item(i, 0)->text().contains(text, Qt::CaseInsensitive)
