@@ -268,6 +268,26 @@ void MainWindow::updateProgress()
         ui->progressBar->setValue(done * 100 / total);
     }
     colorOverdue();
+
+ui->subjectProgressList->clear();
+for (int s = 0; s < ui->listWidget->count(); s++) {
+    QString name = ui->listWidget->item(s)->text();
+    int t = 0;
+    int d = 0;
+    for (int r = 0; r < ui->taskTable->rowCount(); r++) {
+        if (ui->taskTable->item(r, 0)->text() == name) {
+            t++;
+            if (ui->taskTable->item(r, 4)->text() == "Done") {
+                d++;
+            }
+        }
+    }
+    int pct = 0;
+    if (t > 0) {
+        pct = d * 100 / t;
+    }
+    ui->subjectProgressList->addItem(name + " - " + QString::number(pct) + "%  (" + QString::number(d) + "/" + QString::number(t) + ")");
+}
 }
 
 void MainWindow::onPushButton_3Clicked()
