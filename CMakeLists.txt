@@ -11,6 +11,9 @@ qt_add_executable(study_mate
     mainwindow.cpp
     mainwindow.h
     mainwindow.ui
+    progress_tracker.cpp
+    progress_tracker.h
+    structures.h
 )
 
 target_link_libraries(study_mate

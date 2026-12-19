@@ -4,6 +4,7 @@
 #include <QMessageBox>
 #include <QTimer>
 #include <QSpinBox>
+#include "progress_tracker.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -191,6 +192,7 @@ void MainWindow::updateProgress()
     } else {
         ui->progressBar->setValue(done * 100 / total);
     }
+    colorOverdue();
 }
 
 void MainWindow::onPushButton_3Clicked()
@@ -214,3 +216,22 @@ void MainWindow::onDeleteButtonClicked()
     }
 }
 
+
+
+void MainWindow::colorOverdue()
+{
+    Date today = getToday();
+    for (int i = 0; i < ui->taskTable->rowCount(); i++) {
+        QDate d = QDate::fromString(ui->taskTable->item(i, 2)->text(), "dd-MM-yyyy");
+        Date deadline = {d.day(), d.month(), d.year()};
+        bool done = ui->taskTable->item(i, 4)->text() == "Done";
+        bool late = !done && compareDates(deadline, today) < 0;
+        for (int c = 0; c < 5; c++) {
+            if (late) {
+                ui->taskTable->item(i, c)->setBackground(QColor("#FFB3B3"));
+            } else {
+                ui->taskTable->item(i, c)->setBackground(QBrush());
+            }
+        }
+    }
+}

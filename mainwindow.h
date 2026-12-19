@@ -44,5 +44,6 @@ private:
     int totalSeconds;
     void tick();
     void updateProgress();
+    void colorOverdue();
 };
 #endif // MAINWINDOW_H
