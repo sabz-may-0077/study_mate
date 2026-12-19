@@ -13,6 +13,13 @@ MainWindow::MainWindow(QWidget *parent)
     ui->setupUi(this);
     connect(ui->doneButton, &QPushButton::clicked, this, &MainWindow::onDoneButtonClicked);
     connect(ui->deleteButton, &QPushButton::clicked, this, &MainWindow::onDeleteButtonClicked);
+    connect(ui->searchEdit, &QLineEdit::textChanged, this, [this](const QString &text) {
+        for (int i = 0; i < ui->taskTable->rowCount(); i++) {
+            bool match = ui->taskTable->item(i, 0)->text().contains(text, Qt::CaseInsensitive)
+            || ui->taskTable->item(i, 1)->text().contains(text, Qt::CaseInsensitive);
+            ui->taskTable->setRowHidden(i, !match);
+        }
+    });
     connect(ui->resetButton, &QPushButton::clicked, this, &MainWindow::onResetButtonClicked);
     connect(ui->startButton, &QPushButton::clicked, this, &MainWindow::onStartButtonClicked);
     totalSeconds = 25 * 60;
