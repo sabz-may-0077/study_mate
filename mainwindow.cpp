@@ -1,3 +1,6 @@
+#include <QFile>
+#include <QTextStream>
+#include <QCoreApplication>
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 #include <QInputDialog>
@@ -20,6 +23,42 @@ MainWindow::MainWindow(QWidget *parent)
             ui->taskTable->setRowHidden(i, !match);
         }
     });
+    connect(qApp, &QCoreApplication::aboutToQuit, this, [this]() {
+        QFile file("studymate_data.txt");
+        if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+            return;
+        }
+        QTextStream out(&file);
+        for (int i = 0; i < ui->listWidget->count(); i++) {
+            out << "S|" << ui->listWidget->item(i)->text() << "\n";
+        }
+        for (int r = 0; r < ui->taskTable->rowCount(); r++) {
+            out << "T";
+            for (int c = 0; c < 6; c++) {
+                out << "|" << ui->taskTable->item(r, c)->text();
+            }
+            out << "\n";
+        }
+    });
+    QFile loadFile("studymate_data.txt");
+    if (loadFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        QTextStream in(&loadFile);
+        while (!in.atEnd()) {
+            QStringList parts = in.readLine().split("|");
+            if (parts[0] == "S" && parts.size() >= 2) {
+                ui->listWidget->addItem(parts[1]);
+                ui->subjectBox->addItem(parts[1]);
+            } else if (parts[0] == "T" && parts.size() >= 7) {
+                int row = ui->taskTable->rowCount();
+                ui->taskTable->insertRow(row);
+                for (int c = 0; c < 6; c++) {
+                    ui->taskTable->setItem(row, c, new QTableWidgetItem(parts[c + 1]));
+                }
+            }
+        }
+        updateProgress();
+    }
+
     connect(ui->resetButton, &QPushButton::clicked, this, &MainWindow::onResetButtonClicked);
     connect(ui->startButton, &QPushButton::clicked, this, &MainWindow::onStartButtonClicked);
     totalSeconds = 25 * 60;
@@ -88,6 +127,7 @@ QString line = subject + " | " + topic + " | "                   + ui->dateEdit-
     ui->taskTable->setItem(row, 2, new QTableWidgetItem(ui->dateEdit->date().toString("dd-MM-yyyy")));
     ui->taskTable->setItem(row, 3, new QTableWidgetItem(ui->priorityBox->currentText()));
     ui->taskTable->setItem(row, 4, new QTableWidgetItem("Pending"));
+    ui->taskTable->setItem(row, 5, new QTableWidgetItem(QString::number(ui->hoursBox->value())));
 
     ui->taskList->addItem(line);
     ui->taskEdit->clear();
