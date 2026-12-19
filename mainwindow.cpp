@@ -269,6 +269,8 @@ void MainWindow::updateProgress()
     }
     colorOverdue();
 
+    ui->summaryLabel->setText(QString("Tasks: %1   Done: %2   Pending: %3").arg(total).arg(done).arg(total - done));
+
 ui->subjectProgressList->clear();
 for (int s = 0; s < ui->listWidget->count(); s++) {
     QString name = ui->listWidget->item(s)->text();
