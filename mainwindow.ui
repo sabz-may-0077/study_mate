@@ -18,109 +18,69 @@
     <item>
      <widget class="QTabWidget" name="tabWidget">
       <property name="currentIndex">
-       <number>3</number>
+       <number>2</number>
       </property>
       <widget class="QWidget" name="tab">
        <attribute name="title">
         <string>dashboard</string>
        </attribute>
-       <widget class="QPushButton" name="startButton">
-        <property name="geometry">
-         <rect>
-          <x>690</x>
-          <y>70</y>
-          <width>93</width>
-          <height>29</height>
-         </rect>
-        </property>
-        <property name="text">
-         <string>Start</string>
-        </property>
-       </widget>
-       <widget class="QPushButton" name="percentButton">
-        <property name="geometry">
-         <rect>
-          <x>230</x>
-          <y>97</y>
-          <width>93</width>
-          <height>29</height>
-         </rect>
-        </property>
-        <property name="text">
-         <string>percentage</string>
-        </property>
-       </widget>
-       <widget class="QPushButton" name="resetButton">
-        <property name="geometry">
-         <rect>
-          <x>690</x>
-          <y>110</y>
-          <width>93</width>
-          <height>29</height>
-         </rect>
-        </property>
-        <property name="text">
-         <string>Reset</string>
-        </property>
-       </widget>
-       <widget class="QPushButton" name="gpaButton">
-        <property name="geometry">
-         <rect>
-          <x>360</x>
-          <y>60</y>
-          <width>93</width>
-          <height>29</height>
-         </rect>
-        </property>
-        <property name="text">
-         <string>GPA</string>
-        </property>
-       </widget>
-       <widget class="QSpinBox" name="minutesBox">
-        <property name="geometry">
-         <rect>
-          <x>560</x>
-          <y>70</y>
-          <width>111</width>
-          <height>21</height>
-         </rect>
-        </property>
-        <property name="minimum">
-         <number>1</number>
-        </property>
-        <property name="maximum">
-         <number>300</number>
-        </property>
-        <property name="value">
-         <number>25</number>
-        </property>
-       </widget>
-       <widget class="QLabel" name="timerLabel">
-        <property name="geometry">
-         <rect>
-          <x>470</x>
-          <y>70</y>
-          <width>81</width>
-          <height>20</height>
-         </rect>
-        </property>
-        <property name="text">
-         <string>25:00</string>
-        </property>
-       </widget>
-       <widget class="QLabel" name="summaryLabel">
-        <property name="geometry">
-         <rect>
-          <x>60</x>
-          <y>220</y>
-          <width>261</width>
-          <height>261</height>
-         </rect>
-        </property>
-        <property name="text">
-         <string>TextLabel</string>
-        </property>
-       </widget>
+       <layout class="QVBoxLayout" name="verticalLayout_4">
+        <item>
+         <widget class="QPushButton" name="gpaButton">
+          <property name="text">
+           <string>GPA</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="timerLabel">
+          <property name="text">
+           <string>25:00</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QSpinBox" name="minutesBox">
+          <property name="minimum">
+           <number>1</number>
+          </property>
+          <property name="maximum">
+           <number>300</number>
+          </property>
+          <property name="value">
+           <number>25</number>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="startButton">
+          <property name="text">
+           <string>Start</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="percentButton">
+          <property name="text">
+           <string>percentage</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="resetButton">
+          <property name="text">
+           <string>Reset</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="summaryLabel">
+          <property name="text">
+           <string>TextLabel</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
       </widget>
       <widget class="QWidget" name="tab_2">
        <attribute name="title">
@@ -160,212 +120,125 @@
        <attribute name="title">
         <string>tasks</string>
        </attribute>
-       <widget class="QLineEdit" name="taskEdit">
-        <property name="geometry">
-         <rect>
-          <x>190</x>
-          <y>20</y>
-          <width>150</width>
-          <height>26</height>
-         </rect>
-        </property>
-       </widget>
-       <widget class="QPushButton" name="doneButton">
-        <property name="geometry">
-         <rect>
-          <x>600</x>
-          <y>20</y>
-          <width>93</width>
-          <height>29</height>
-         </rect>
-        </property>
-        <property name="text">
-         <string>mark done</string>
-        </property>
-       </widget>
-       <widget class="QComboBox" name="priorityBox">
-        <property name="geometry">
-         <rect>
-          <x>360</x>
-          <y>20</y>
-          <width>80</width>
-          <height>26</height>
-         </rect>
-        </property>
+       <layout class="QVBoxLayout" name="verticalLayout_5">
         <item>
-         <property name="text">
-          <string>high</string>
-         </property>
+         <widget class="QPushButton" name="pushButton_2">
+          <property name="text">
+           <string>Add Text</string>
+          </property>
+         </widget>
         </item>
         <item>
-         <property name="text">
-          <string>medium</string>
-         </property>
+         <widget class="QDateEdit" name="dateEdit"/>
         </item>
         <item>
-         <property name="text">
-          <string>low</string>
-         </property>
+         <widget class="QListWidget" name="taskList"/>
         </item>
-       </widget>
-       <widget class="QListWidget" name="taskList">
-        <property name="geometry">
-         <rect>
-          <x>850</x>
-          <y>20</y>
-          <width>256</width>
-          <height>192</height>
-         </rect>
-        </property>
-       </widget>
-       <widget class="QDateEdit" name="dateEdit">
-        <property name="geometry">
-         <rect>
-          <x>470</x>
-          <y>20</y>
-          <width>116</width>
-          <height>26</height>
-         </rect>
-        </property>
-       </widget>
-       <widget class="QPushButton" name="pushButton_2">
-        <property name="geometry">
-         <rect>
-          <x>30</x>
-          <y>20</y>
-          <width>93</width>
-          <height>29</height>
-         </rect>
-        </property>
-        <property name="text">
-         <string>Add Text</string>
-        </property>
-       </widget>
-       <widget class="QTableWidget" name="taskTable">
-        <property name="geometry">
-         <rect>
-          <x>20</x>
-          <y>150</y>
-          <width>641</width>
-          <height>421</height>
-         </rect>
-        </property>
-        <column>
-         <property name="text">
-          <string>subject</string>
-         </property>
-        </column>
-        <column>
-         <property name="text">
-          <string>topic</string>
-         </property>
-        </column>
-        <column>
-         <property name="text">
-          <string>deadline</string>
-         </property>
-        </column>
-        <column>
-         <property name="text">
-          <string>priority</string>
-         </property>
-        </column>
-        <column>
-         <property name="text">
-          <string>status</string>
-         </property>
-        </column>
-        <column>
-         <property name="text">
-          <string>hours</string>
-         </property>
-        </column>
-       </widget>
-       <widget class="QComboBox" name="subjectBox">
-        <property name="geometry">
-         <rect>
-          <x>30</x>
-          <y>60</y>
-          <width>76</width>
-          <height>26</height>
-         </rect>
-        </property>
-       </widget>
-       <widget class="QPushButton" name="deleteButton">
-        <property name="geometry">
-         <rect>
-          <x>600</x>
-          <y>60</y>
-          <width>93</width>
-          <height>29</height>
-         </rect>
-        </property>
-        <property name="text">
-         <string>delete</string>
-        </property>
-       </widget>
-       <widget class="QLineEdit" name="searchEdit">
-        <property name="geometry">
-         <rect>
-          <x>70</x>
-          <y>120</y>
-          <width>351</width>
-          <height>21</height>
-         </rect>
-        </property>
-        <property name="placeholderText">
-         <string>search tasks...</string>
-        </property>
-       </widget>
-       <widget class="QDoubleSpinBox" name="hoursBox">
-        <property name="geometry">
-         <rect>
-          <x>520</x>
-          <y>70</y>
-          <width>62</width>
-          <height>22</height>
-         </rect>
-        </property>
-        <property name="maximum">
-         <double>24.000000000000000</double>
-        </property>
-       </widget>
-       <widget class="QPushButton" name="editButton">
-        <property name="geometry">
-         <rect>
-          <x>710</x>
-          <y>60</y>
-          <width>75</width>
-          <height>24</height>
-         </rect>
-        </property>
-        <property name="text">
-         <string>edit</string>
-        </property>
-       </widget>
-       <widget class="QComboBox" name="statusFilter">
-        <property name="geometry">
-         <rect>
-          <x>430</x>
-          <y>120</y>
-          <width>62</width>
-          <height>22</height>
-         </rect>
-        </property>
-       </widget>
-       <widget class="QPushButton" name="sortButton">
-        <property name="geometry">
-         <rect>
-          <x>680</x>
-          <y>140</y>
-          <width>131</width>
-          <height>41</height>
-         </rect>
-        </property>
-        <property name="text">
-         <string>sort by date</string>
-        </property>
-       </widget>
+        <item>
+         <widget class="QComboBox" name="priorityBox">
+          <item>
+           <property name="text">
+            <string>high</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>medium</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>low</string>
+           </property>
+          </item>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="doneButton">
+          <property name="text">
+           <string>mark done</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLineEdit" name="taskEdit"/>
+        </item>
+        <item>
+         <widget class="QPushButton" name="editButton">
+          <property name="text">
+           <string>edit</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="deleteButton">
+          <property name="text">
+           <string>delete</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QComboBox" name="subjectBox"/>
+        </item>
+        <item>
+         <widget class="QDoubleSpinBox" name="hoursBox">
+          <property name="maximum">
+           <double>24.000000000000000</double>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QComboBox" name="statusFilter"/>
+        </item>
+        <item>
+         <widget class="QLineEdit" name="searchEdit">
+          <property name="placeholderText">
+           <string>search tasks...</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="sortButton">
+          <property name="text">
+           <string>sort by date</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QTableWidget" name="taskTable">
+          <column>
+           <property name="text">
+            <string>subject</string>
+           </property>
+          </column>
+          <column>
+           <property name="text">
+            <string>topic</string>
+           </property>
+          </column>
+          <column>
+           <property name="text">
+            <string>deadline</string>
+           </property>
+          </column>
+          <column>
+           <property name="text">
+            <string>priority</string>
+           </property>
+          </column>
+          <column>
+           <property name="text">
+            <string>status</string>
+           </property>
+          </column>
+          <column>
+           <property name="text">
+            <string>hours</string>
+           </property>
+          </column>
+         </widget>
+        </item>
+       </layout>
       </widget>
       <widget class="QWidget" name="tab_4">
        <attribute name="title">
