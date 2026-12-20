@@ -15,6 +15,8 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
     ui->dateEdit->setDate(QDate::currentDate());
+    ui->taskList->hide();
+
     connect(ui->doneButton, &QPushButton::clicked, this, &MainWindow::onDoneButtonClicked);
     connect(ui->deleteButton, &QPushButton::clicked, this, &MainWindow::onDeleteButtonClicked);
     connect(ui->editButton, &QPushButton::clicked, this, [this]() {
