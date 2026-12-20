@@ -367,10 +367,7 @@ for (int s = 0; s < ui->listWidget->count(); s++) {
 }
 }
 
-void MainWindow::onPushButton_3Clicked()
-{
 
-}
 
 
 void MainWindow::onDeleteButtonClicked()
