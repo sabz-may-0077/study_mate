@@ -44,6 +44,58 @@ MainWindow::MainWindow(QWidget *parent)
     });
 
 
+
+    connect(ui->editSubjectButton, &QPushButton::clicked, this, [this]() {
+        int row = ui->listWidget->currentRow();
+        if (row < 0) {
+            QMessageBox::warning(this, "Edit Subject", "Please click a subject first.");
+            return;
+        }
+        QString oldName = ui->listWidget->item(row)->text();
+        bool ok;
+        QString newName = QInputDialog::getText(this, "Edit Subject", "New name:",
+                                                QLineEdit::Normal, oldName, &ok);
+        if (!ok) {
+            return;
+        }
+        if (newName == "") {
+            QMessageBox::warning(this, "Edit Subject", "Name cannot be empty.");
+            return;
+        }
+        ui->listWidget->item(row)->setText(newName);
+        ui->subjectBox->setItemText(row, newName);
+        for (int r = 0; r < ui->taskTable->rowCount(); r++) {
+            if (ui->taskTable->item(r, 0)->text() == oldName) {
+                ui->taskTable->item(r, 0)->setText(newName);
+            }
+        }
+        updateProgress();
+    });
+
+    connect(ui->deleteSubjectButton, &QPushButton::clicked, this, [this]() {
+        int row = ui->listWidget->currentRow();
+        if (row < 0) {
+            QMessageBox::warning(this, "Delete Subject", "Please click a subject first.");
+            return;
+        }
+        QString name = ui->listWidget->item(row)->text();
+        QMessageBox::StandardButton answer = QMessageBox::question(
+            this, "Delete Subject", "Delete this subject and all its tasks?");
+        if (answer != QMessageBox::Yes) {
+            return;
+        }
+        for (int r = ui->taskTable->rowCount() - 1; r >= 0; r--) {
+            if (ui->taskTable->item(r, 0)->text() == name) {
+                ui->taskTable->removeRow(r);
+            }
+        }
+        delete ui->listWidget->takeItem(row);
+        ui->subjectBox->removeItem(row);
+        updateProgress();
+    });
+
+
+
     connect(ui->searchEdit, &QLineEdit::textChanged, this, [this](const QString &text) {
         for (int i = 0; i < ui->taskTable->rowCount(); i++) {
             bool match = ui->taskTable->item(i, 0)->text().contains(text, Qt::CaseInsensitive)
