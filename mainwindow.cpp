@@ -94,6 +94,28 @@ MainWindow::MainWindow(QWidget *parent)
         updateProgress();
     });
 
+    connect(ui->sortButton, &QPushButton::clicked, this, [this]() {
+        int n = ui->taskTable->rowCount();
+        for (int i = 0; i < n - 1; i++) {
+            int minRow = i;
+            for (int j = i + 1; j < n; j++) {
+                QDate a = QDate::fromString(ui->taskTable->item(j, 2)->text(), "dd-MM-yyyy");
+                QDate b = QDate::fromString(ui->taskTable->item(minRow, 2)->text(), "dd-MM-yyyy");
+                if (a < b) {
+                    minRow = j;
+                }
+            }
+            if (minRow != i) {
+                for (int c = 0; c < 6; c++) {
+                    QString temp = ui->taskTable->item(i, c)->text();
+                    ui->taskTable->item(i, c)->setText(ui->taskTable->item(minRow, c)->text());
+                    ui->taskTable->item(minRow, c)->setText(temp);
+                }
+            }
+        }
+        colorOverdue();
+    });
+
 
 
     connect(ui->searchEdit, &QLineEdit::textChanged, this, [this](const QString &text) {
