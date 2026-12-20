@@ -35,7 +35,6 @@ private slots:
 
     void onDeleteButtonClicked();
 
-    void onPushButton_3Clicked();
 
 private:
     Ui::MainWindow *ui;
