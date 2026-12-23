@@ -9,6 +9,7 @@
 #include <QSpinBox>
 #include "progress_tracker.h"
 #include <QtWidgets>
+#include "data.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -18,6 +19,9 @@ MainWindow::MainWindow(QWidget *parent)
     ui->tabWidget->setCurrentIndex(0);
     ui->dateEdit->setDate(QDate::currentDate());
     ui->taskList->hide();
+
+    // Load Eman's data files at startup if present
+    loadData("subjects.txt", "tasks.txt");
 
     connect(ui->doneButton, &QPushButton::clicked, this, &MainWindow::onDoneButtonClicked);
     connect(ui->deleteButton, &QPushButton::clicked, this, &MainWindow::onDeleteButtonClicked);
@@ -38,6 +42,16 @@ MainWindow::MainWindow(QWidget *parent)
             return;
         }
         ui->taskTable->item(row, 1)->setText(topic);
+
+        // Also update in Eman's data array
+        if (row < taskCount) {
+            editTask(row,
+                     topic.toStdString(),
+                     ui->taskTable->item(row, 2)->text().toStdString(),
+                     ui->priorityBox->currentIndex() + 1,
+                     ui->taskTable->item(row, 5)->text().toFloat());
+            saveData("subjects.txt", "tasks.txt");
+        }
     });
 
     ui->statusFilter->addItems({"All", "Pending", "Done"});
@@ -47,8 +61,6 @@ MainWindow::MainWindow(QWidget *parent)
             ui->taskTable->setRowHidden(i, !show);
         }
     });
-
-
 
     connect(ui->editSubjectButton, &QPushButton::clicked, this, [this]() {
         int row = ui->listWidget->currentRow();
@@ -75,6 +87,10 @@ MainWindow::MainWindow(QWidget *parent)
             }
         }
         updateProgress();
+
+        // Sync with Eman's data
+        editSubject(oldName.toStdString(), newName.toStdString());
+        saveData("subjects.txt", "tasks.txt");
     });
 
     connect(ui->deleteSubjectButton, &QPushButton::clicked, this, [this]() {
@@ -97,6 +113,10 @@ MainWindow::MainWindow(QWidget *parent)
         delete ui->listWidget->takeItem(row);
         ui->subjectBox->removeItem(row);
         updateProgress();
+
+        // Sync with Eman's data
+        deleteSubject(name.toStdString());
+        saveData("subjects.txt", "tasks.txt");
     });
 
     connect(ui->sortButton, &QPushButton::clicked, this, [this]() {
@@ -121,8 +141,6 @@ MainWindow::MainWindow(QWidget *parent)
         colorOverdue();
     });
 
-
-
     connect(ui->searchEdit, &QLineEdit::textChanged, this, [this](const QString &text) {
         for (int i = 0; i < ui->taskTable->rowCount(); i++) {
             bool match = ui->taskTable->item(i, 0)->text().contains(text, Qt::CaseInsensitive)
@@ -130,6 +148,7 @@ MainWindow::MainWindow(QWidget *parent)
             ui->taskTable->setRowHidden(i, !match);
         }
     });
+
     connect(qApp, &QCoreApplication::aboutToQuit, this, [this]() {
         QFile file("studymate_data.txt");
         if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
@@ -146,7 +165,10 @@ MainWindow::MainWindow(QWidget *parent)
             }
             out << "\n";
         }
+        // Also save Eman's files
+        saveData("subjects.txt", "tasks.txt");
     });
+
     QFile loadFile("studymate_data.txt");
     if (loadFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
         QTextStream in(&loadFile);
@@ -184,7 +206,6 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->gpaButton, &QPushButton::clicked, this, &MainWindow::onGpaButtonClicked);
     connect(ui->percentButton, &QPushButton::clicked, this, &MainWindow::onPercentButtonClicked);
     connect(ui->pushButton_2, &QPushButton::clicked, this, &MainWindow::onPushButton_2Clicked);
-
 
     setWindowTitle("StudyMate ♡");
     setStyleSheet(
@@ -245,7 +266,6 @@ MainWindow::MainWindow(QWidget *parent)
         QHBoxLayout *row = new QHBoxLayout;
         row->setSpacing(14);
 
-        // Pomodoro timer + Cinnamoroll beside it
         QVBoxLayout *c2;
         QFrame *pomo = makeCard("Pomodoro timer", c2);
 
@@ -268,7 +288,6 @@ MainWindow::MainWindow(QWidget *parent)
         QLabel *cinnamoroll = new QLabel;
         cinnamoroll->setPixmap(QPixmap("cinnamoroll.png").scaled(140, 140, Qt::KeepAspectRatio, Qt::SmoothTransformation));
         cinnamoroll->setAlignment(Qt::AlignCenter);
-
         cinnamoroll->setStyleSheet("background: transparent;");
 
         pomoRow->addLayout(timerCol, 3);
@@ -295,8 +314,6 @@ MainWindow::MainWindow(QWidget *parent)
 
         page->addStretch();
     }
-
-
 
     // ---------- SUBJECTS ----------
     {
@@ -405,7 +422,6 @@ MainWindow::MainWindow(QWidget *parent)
         QLabel *miffy = new QLabel;
         miffy->setPixmap(QPixmap("miffy.png").scaled(90, 90, Qt::KeepAspectRatio, Qt::SmoothTransformation));
         miffy->setAlignment(Qt::AlignCenter);
-
         miffy->setStyleSheet("background: transparent;");
         page->addWidget(miffy);
     }
@@ -425,11 +441,16 @@ void MainWindow::onPushButtonClicked()
         QMessageBox::warning(this, "Add Subject", "Please type a subject name.");
         return;
     }
+
+    // Call Eman's function
+    addSubject(name.toStdString());
+
     ui->listWidget->addItem(name);
     ui->subjectBox->addItem(name);
     ui->lineEdit->clear();
-}
 
+    saveData("subjects.txt", "tasks.txt");
+}
 
 void MainWindow::onPushButton_2Clicked()
 {
@@ -443,8 +464,19 @@ void MainWindow::onPushButton_2Clicked()
         QMessageBox::warning(this, "Add Task", "Please add a subject first.");
         return;
     }
-QString line = subject + " | " + topic + " | "                   + ui->dateEdit->date().toString("dd-MM-yyyy") + " | "
-                   + ui->priorityBox->currentText();int row = ui->taskTable->rowCount();
+
+    // Call Eman's function (date in YYYY-MM-DD, priority 1/2/3)
+    int prio = ui->priorityBox->currentIndex() + 1;
+    addTask(subject.toStdString(),
+            topic.toStdString(),
+            ui->dateEdit->date().toString("yyyy-MM-dd").toStdString(),
+            prio,
+            ui->hoursBox->value());
+
+    QString line = subject + " | " + topic + " | " +
+                   ui->dateEdit->date().toString("dd-MM-yyyy") + " | " +
+                   ui->priorityBox->currentText();
+    int row = ui->taskTable->rowCount();
     ui->taskTable->insertRow(row);
     ui->taskTable->setItem(row, 0, new QTableWidgetItem(subject));
     ui->taskTable->setItem(row, 1, new QTableWidgetItem(topic));
@@ -456,8 +488,9 @@ QString line = subject + " | " + topic + " | "                   + ui->dateEdit-
     ui->taskList->addItem(line);
     ui->taskEdit->clear();
     updateProgress();
-}
 
+    saveData("subjects.txt", "tasks.txt");
+}
 
 void MainWindow::onPercentButtonClicked()
 {
@@ -473,7 +506,6 @@ void MainWindow::onPercentButtonClicked()
     double percent = got / total * 100;
     QMessageBox::information(this, "Result", QString::number(percent, 'f', 2) + " %");
 }
-
 
 void MainWindow::onGpaButtonClicked()
 {
@@ -508,7 +540,7 @@ void MainWindow::tick()
     ui->timerLabel->setText(QString("%1:%2").arg(m, 2, 10, QChar('0')).arg(s, 2, 10, QChar('0')));
     if (secondsLeft <= 0) {
         timer->stop();
-            ui->startButton->setText("Start");
+        ui->startButton->setText("Start");
         secondsLeft = totalSeconds;
         ui->timerLabel->setText(QString("%1:00").arg(totalSeconds / 60, 2, 10, QChar('0')));
         QMessageBox::information(this, "Pomodoro", "Time's up! Take a break.");
@@ -526,7 +558,6 @@ void MainWindow::onStartButtonClicked()
     }
 }
 
-
 void MainWindow::onResetButtonClicked()
 {
     timer->stop();
@@ -535,19 +566,23 @@ void MainWindow::onResetButtonClicked()
     ui->startButton->setText("Start");
 }
 
-
 void MainWindow::onDoneButtonClicked()
 {
-    QListWidgetItem *item = ui->taskList->currentItem();
     int row = ui->taskTable->currentRow();
     if (row < 0) {
         QMessageBox::warning(this, "Mark Done", "Please click a task row first.");
         return;
     }
     ui->taskTable->item(row, 4)->setText("Done");
+
+    // Sync with Eman's data
+    if (row < taskCount) {
+        markTaskDone(row, true);
+        saveData("subjects.txt", "tasks.txt");
+    }
+
     updateProgress();
 }
-
 
 void MainWindow::updateProgress()
 {
@@ -567,29 +602,26 @@ void MainWindow::updateProgress()
 
     ui->summaryLabel->setText(QString("Tasks: %1   Done: %2   Pending: %3").arg(total).arg(done).arg(total - done));
 
-ui->subjectProgressList->clear();
-for (int s = 0; s < ui->listWidget->count(); s++) {
-    QString name = ui->listWidget->item(s)->text();
-    int t = 0;
-    int d = 0;
-    for (int r = 0; r < ui->taskTable->rowCount(); r++) {
-        if (ui->taskTable->item(r, 0)->text() == name) {
-            t++;
-            if (ui->taskTable->item(r, 4)->text() == "Done") {
-                d++;
+    ui->subjectProgressList->clear();
+    for (int s = 0; s < ui->listWidget->count(); s++) {
+        QString name = ui->listWidget->item(s)->text();
+        int t = 0;
+        int d = 0;
+        for (int r = 0; r < ui->taskTable->rowCount(); r++) {
+            if (ui->taskTable->item(r, 0)->text() == name) {
+                t++;
+                if (ui->taskTable->item(r, 4)->text() == "Done") {
+                    d++;
+                }
             }
         }
+        int pct = 0;
+        if (t > 0) {
+            pct = d * 100 / t;
+        }
+        ui->subjectProgressList->addItem(name + " - " + QString::number(pct) + "%  (" + QString::number(d) + "/" + QString::number(t) + ")");
     }
-    int pct = 0;
-    if (t > 0) {
-        pct = d * 100 / t;
-    }
-    ui->subjectProgressList->addItem(name + " - " + QString::number(pct) + "%  (" + QString::number(d) + "/" + QString::number(t) + ")");
 }
-}
-
-
-
 
 void MainWindow::onDeleteButtonClicked()
 {
@@ -602,11 +634,16 @@ void MainWindow::onDeleteButtonClicked()
         this, "Delete Task", "Are you sure you want to delete this task?");
     if (answer == QMessageBox::Yes) {
         ui->taskTable->removeRow(row);
+
+        // Sync with Eman's data
+        if (row < taskCount) {
+            deleteTask(row);
+            saveData("subjects.txt", "tasks.txt");
+        }
+
         updateProgress();
     }
 }
-
-
 
 void MainWindow::colorOverdue()
 {
