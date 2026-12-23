@@ -10,10 +10,10 @@
 using namespace std;
 
 // ---------- Global arrays ----------
-DataSubject subjects[MAX_SUBJECTS];
+DataSubject subjects[DATA_MAX_SUBJECTS];
 int subjectCount = 0;
 
-DataTask tasks[MAX_TASKS];
+DataTask tasks[DATA_MAX_TASKS];
 int taskCount = 0;
 
 // =============================================================
@@ -92,7 +92,7 @@ bool addSubject(string name) {
         cout << "Error: Subject \"" << name << "\" already exists.\n";
         return false;
     }
-    if (subjectCount >= MAX_SUBJECTS) {
+    if (subjectCount >= DATA_MAX_SUBJECTS) {
         cout << "Error: Maximum number of subjects reached.\n";
         return false;
     }
@@ -181,7 +181,7 @@ bool addTask(string subject, string topic, string deadline,
         cout << "Error: Hours cannot be negative.\n";
         return false;
     }
-    if (taskCount >= MAX_TASKS) {
+    if (taskCount >= DATA_MAX_TASKS) {
         cout << "Error: Maximum number of tasks reached.\n";
         return false;
     }
@@ -322,7 +322,7 @@ bool loadData(string subjectFile, string taskFile) {
     if (!sIn) return false;   // no file yet = first time running, start empty
 
     string line;
-    while (getline(sIn, line) && subjectCount < MAX_SUBJECTS) {
+    while (getline(sIn, line) && subjectCount < DATA_MAX_SUBJECTS) {
         if (isValidName(line)) {
             subjects[subjectCount].name = line;
             subjectCount++;
@@ -333,7 +333,7 @@ bool loadData(string subjectFile, string taskFile) {
     ifstream tIn(taskFile);
     if (!tIn) return true;    // subjects loaded, no tasks yet
 
-    while (getline(tIn, line) && taskCount < MAX_TASKS) {
+    while (getline(tIn, line) && taskCount < DATA_MAX_TASKS) {
         stringstream ss(line);
         string field[7];
         int count = 0;

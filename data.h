@@ -9,8 +9,8 @@
 #include <string>
 using namespace std;
 
-const int MAX_SUBJECTS = 20;
-const int MAX_TASKS = 200;
+const int DATA_MAX_SUBJECTS = 20;
+const int DATA_MAX_TASKS = 200;
 
 // ---------- Structures ----------
 struct DataSubject {
@@ -28,10 +28,10 @@ struct DataTask {
 };
 
 // ---------- Global arrays (shared by the whole program) ----------
-extern DataSubject subjects[MAX_SUBJECTS];
+extern DataSubject subjects[DATA_MAX_SUBJECTS];
 extern int subjectCount;
 
-extern DataTask tasks[MAX_TASKS];
+extern DataTask tasks[DATA_MAX_TASKS];
 extern int taskCount;
 
 // ---------- Input validation ----------
