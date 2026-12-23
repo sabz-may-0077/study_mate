@@ -8,6 +8,7 @@
 #include <QTimer>
 #include <QSpinBox>
 #include "progress_tracker.h"
+#include <QtWidgets>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -182,16 +183,198 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->gpaButton, &QPushButton::clicked, this, &MainWindow::onGpaButtonClicked);
     connect(ui->percentButton, &QPushButton::clicked, this, &MainWindow::onPercentButtonClicked);
     connect(ui->pushButton_2, &QPushButton::clicked, this, &MainWindow::onPushButton_2Clicked);
+
+
     setWindowTitle("StudyMate ♡");
     setStyleSheet(
-        "QMainWindow, QWidget { background-color: #FFF0F6; color: #5A4A6A; font-size: 14px; }"
-        "QPushButton { background-color: #FFB6D9; border: 2px solid #FF8FC4; border-radius: 14px; padding: 8px 16px; font-weight: bold; color: white; }"
-        "QPushButton:hover { background-color: #FF8FC4; }"
-        "QLineEdit { background: white; border: 2px solid #D9C2FF; border-radius: 12px; padding: 6px; }"
-        "QListWidget { background: white; border: 2px solid #D9C2FF; border-radius: 12px; padding: 6px; }"
-        "QListWidget::item:selected { background: #FFD6EA; color: #5A4A6A; }"
+        "QMainWindow, QWidget { background-color: #EEF4FB; color: #3F4E66; font-size: 14px; }"
+        "QPushButton { background-color: #A9C8EE; border: 2px solid #8FB4E3; border-radius: 14px; padding: 8px 12px; font-weight: bold; color: white; }"
+        "QPushButton:hover { background-color: #8FB4E3; }"
+        "QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox, QDateEdit { background: white; border: 2px solid #C9DAF0; border-radius: 12px; padding: 6px; }"
+        "QListWidget, QTableWidget { background: white; border: 2px solid #C9DAF0; border-radius: 12px; padding: 6px; }"
+        "QListWidget::item:selected, QTableWidget::item:selected { background: #CFE0F5; color: #3F4E66; }"
+        "QHeaderView::section { background: #DCE8F7; color: #3F4E66; border: none; padding: 6px; font-weight: bold; }"
+        "QTabBar::tab { background: #DCE8F7; border-radius: 10px; padding: 8px 16px; margin: 2px; }"
+        "QTabBar::tab:selected { background: #A9C8EE; color: white; font-weight: bold; }"
+        "QProgressBar { background: #DCE8F7; border: none; border-radius: 8px; text-align: center; }"
+        "QProgressBar::chunk { background: #8FB4E3; border-radius: 8px; }"
         );
+
     connect(ui->pushButton, &QPushButton::clicked, this, &MainWindow::onPushButtonClicked);
+
+    // ===== StudyMate look: white cards on every tab =====
+    setStyleSheet(styleSheet() +
+                  "QFrame#card { background: white; border: 2px solid #D5E3F5; border-radius: 18px; }"
+                  "QFrame#card QLabel { background: transparent; }"
+                  "QLabel#cardTitle { font-size: 16px; font-weight: bold; color: #5C86BE; }"
+                  "QLabel#pageTitle { font-size: 22px; font-weight: bold; color: #3F4E66; }"
+                  "QFrame#card QListWidget, QFrame#card QTableWidget { border: none; }"
+                  );
+
+    auto makeCard = [](const QString &title, QVBoxLayout *&inner) -> QFrame * {
+        QFrame *card = new QFrame;
+        card->setObjectName("card");
+        inner = new QVBoxLayout(card);
+        inner->setContentsMargins(16, 12, 16, 16);
+        inner->setSpacing(10);
+        QLabel *t = new QLabel(title);
+        t->setObjectName("cardTitle");
+        inner->addWidget(t);
+        return card;
+    };
+
+    // ---------- DASHBOARD ----------
+    {
+        delete ui->tab->layout();
+        QVBoxLayout *page = new QVBoxLayout(ui->tab);
+        page->setContentsMargins(16, 16, 16, 16);
+        page->setSpacing(14);
+
+        QLabel *hello = new QLabel("StudyMate ♡   your study planner");
+        hello->setObjectName("pageTitle");
+        page->addWidget(hello);
+
+        QVBoxLayout *c1;
+        QFrame *summary = makeCard("Summary", c1);
+        ui->summaryLabel->setStyleSheet("font-size: 18px; font-weight: bold;");
+        c1->addWidget(ui->summaryLabel);
+        page->addWidget(summary);
+
+        QHBoxLayout *row = new QHBoxLayout;
+        row->setSpacing(14);
+
+        QVBoxLayout *c2;
+        QFrame *pomo = makeCard("Pomodoro timer", c2);
+        ui->timerLabel->setAlignment(Qt::AlignCenter);
+        ui->timerLabel->setStyleSheet("font-size: 56px; font-weight: bold; color: #6F9AD3;");
+        c2->addWidget(ui->timerLabel);
+        c2->addWidget(new QLabel("Study minutes:"));
+        ui->minutesBox->setSuffix(" min");
+        ui->minutesBox->setButtonSymbols(QAbstractSpinBox::NoButtons);
+        c2->addWidget(ui->minutesBox);
+        QHBoxLayout *pb = new QHBoxLayout;
+        pb->addWidget(ui->startButton);
+        pb->addWidget(ui->resetButton);
+        c2->addLayout(pb);
+        row->addWidget(pomo, 3);
+
+        QVBoxLayout *c3;
+        QFrame *calc = makeCard("Calculators", c3);
+        c3->addWidget(ui->gpaButton);
+        c3->addWidget(ui->percentButton);
+        c3->addStretch();
+        row->addWidget(calc, 2);
+
+        page->addLayout(row);
+        page->addStretch();
+    }
+
+    // ---------- SUBJECTS ----------
+    {
+        delete ui->tab_2->layout();
+        QVBoxLayout *page = new QVBoxLayout(ui->tab_2);
+        page->setContentsMargins(16, 16, 16, 16);
+        page->setSpacing(14);
+
+        QVBoxLayout *c1;
+        QFrame *addCard = makeCard("Add a subject", c1);
+        ui->lineEdit->setPlaceholderText("Subject name, e.g. PF");
+        ui->pushButton->setText("Add subject");
+        ui->editSubjectButton->setText("Edit");
+        ui->deleteSubjectButton->setText("Delete");
+        QHBoxLayout *r = new QHBoxLayout;
+        r->addWidget(ui->lineEdit, 1);
+        r->addWidget(ui->pushButton);
+        r->addWidget(ui->editSubjectButton);
+        r->addWidget(ui->deleteSubjectButton);
+        c1->addLayout(r);
+        page->addWidget(addCard);
+
+        QVBoxLayout *c2;
+        QFrame *listCard = makeCard("My subjects", c2);
+        c2->addWidget(ui->listWidget);
+        page->addWidget(listCard, 1);
+    }
+
+    // ---------- TASKS ----------
+    {
+        delete ui->tab_3->layout();
+        QVBoxLayout *page = new QVBoxLayout(ui->tab_3);
+        page->setContentsMargins(16, 16, 16, 16);
+        page->setSpacing(14);
+
+        QVBoxLayout *c1;
+        QFrame *addCard = makeCard("Add a task", c1);
+        ui->taskEdit->setPlaceholderText("e.g. Loops chapter");
+        ui->dateEdit->setCalendarPopup(true);
+        ui->hoursBox->setSuffix(" h");
+        ui->hoursBox->setButtonSymbols(QAbstractSpinBox::NoButtons);
+        ui->pushButton_2->setText("Add task");
+        QGridLayout *g = new QGridLayout;
+        g->setHorizontalSpacing(10);
+        g->addWidget(new QLabel("Subject"), 0, 0);
+        g->addWidget(ui->subjectBox, 1, 0);
+        g->addWidget(new QLabel("Topic"), 0, 1);
+        g->addWidget(ui->taskEdit, 1, 1);
+        g->addWidget(new QLabel("Deadline"), 0, 2);
+        g->addWidget(ui->dateEdit, 1, 2);
+        g->addWidget(new QLabel("Priority"), 0, 3);
+        g->addWidget(ui->priorityBox, 1, 3);
+        g->addWidget(new QLabel("Hours"), 0, 4);
+        g->addWidget(ui->hoursBox, 1, 4);
+        g->addWidget(ui->pushButton_2, 1, 5);
+        g->setColumnStretch(1, 2);
+        c1->addLayout(g);
+        page->addWidget(addCard);
+
+        QVBoxLayout *c2;
+        QFrame *tableCard = makeCard("My tasks", c2);
+        ui->searchEdit->setPlaceholderText("Search tasks...");
+        ui->sortButton->setText("Sort by date");
+        QHBoxLayout *tools = new QHBoxLayout;
+        tools->addWidget(ui->searchEdit, 1);
+        tools->addWidget(new QLabel("Show:"));
+        tools->addWidget(ui->statusFilter);
+        tools->addWidget(ui->sortButton);
+        c2->addLayout(tools);
+
+        ui->taskTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+        ui->taskTable->verticalHeader()->setVisible(false);
+        ui->taskTable->setSelectionBehavior(QAbstractItemView::SelectRows);
+        ui->taskTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
+        c2->addWidget(ui->taskTable, 1);
+
+        ui->doneButton->setText("Mark done");
+        ui->editButton->setText("Edit");
+        ui->deleteButton->setText("Delete");
+        QHBoxLayout *acts = new QHBoxLayout;
+        acts->addWidget(ui->doneButton);
+        acts->addWidget(ui->editButton);
+        acts->addWidget(ui->deleteButton);
+        c2->addLayout(acts);
+        page->addWidget(tableCard, 1);
+    }
+
+    // ---------- PROGRESS ----------
+    {
+        delete ui->tab_4->layout();
+        QVBoxLayout *page = new QVBoxLayout(ui->tab_4);
+        page->setContentsMargins(16, 16, 16, 16);
+        page->setSpacing(14);
+
+        QVBoxLayout *c1;
+        QFrame *overall = makeCard("Overall progress", c1);
+        ui->progressBar->setMinimumHeight(26);
+        c1->addWidget(ui->progressBar);
+        page->addWidget(overall);
+
+        QVBoxLayout *c2;
+        QFrame *bySubject = makeCard("Progress by subject", c2);
+        c2->addWidget(ui->subjectProgressList);
+        page->addWidget(bySubject, 1);
+    }
+
+    resize(1050, 720);
 }
 
 MainWindow::~MainWindow()
