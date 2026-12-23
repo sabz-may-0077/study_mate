@@ -10,10 +10,10 @@
 using namespace std;
 
 // ---------- Global arrays ----------
-Subject subjects[MAX_SUBJECTS];
+DataSubject subjects[MAX_SUBJECTS];
 int subjectCount = 0;
 
-Task tasks[MAX_TASKS];
+DataTask tasks[MAX_TASKS];
 int taskCount = 0;
 
 // =============================================================
@@ -342,7 +342,7 @@ bool loadData(string subjectFile, string taskFile) {
         if (count != 7) continue;   // skip broken lines
 
         try {
-            Task t;
+            DataTask t;
             t.subject      = field[0];
             t.topic        = field[1];
             t.deadline     = field[2];
