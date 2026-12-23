@@ -13,11 +13,11 @@ const int MAX_SUBJECTS = 20;
 const int MAX_TASKS = 200;
 
 // ---------- Structures ----------
-struct Subject {
+struct DataSubject {
     string name;
 };
 
-struct Task {
+struct DataTask {
     string subject;        // which subject this task belongs to
     string topic;          // e.g. "Arrays"
     string deadline;       // format "YYYY-MM-DD"
@@ -28,10 +28,10 @@ struct Task {
 };
 
 // ---------- Global arrays (shared by the whole program) ----------
-extern Subject subjects[MAX_SUBJECTS];
+extern DataSubject subjects[MAX_SUBJECTS];
 extern int subjectCount;
 
-extern Task tasks[MAX_TASKS];
+extern DataTask tasks[MAX_TASKS];
 extern int taskCount;
 
 // ---------- Input validation ----------
