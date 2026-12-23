@@ -34,3 +34,6 @@ qt_generate_deploy_app_script(
     NO_UNSUPPORTED_PLATFORM_ERROR
 )
 install(SCRIPT ${deploy_script})
+
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/cinnamoroll.png ${CMAKE_CURRENT_BINARY_DIR}/cinnamoroll.png COPYONLY)
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/miffy.png ${CMAKE_CURRENT_BINARY_DIR}/miffy.png COPYONLY)

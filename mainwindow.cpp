@@ -192,7 +192,8 @@ MainWindow::MainWindow(QWidget *parent)
         "QPushButton:hover { background-color: #8FB4E3; }"
         "QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox, QDateEdit { background: white; border: 2px solid #C9DAF0; border-radius: 12px; padding: 6px; }"
         "QListWidget, QTableWidget { background: white; border: 2px solid #C9DAF0; border-radius: 12px; padding: 6px; }"
-        "QListWidget::item:selected, QTableWidget::item:selected { background: #CFE0F5; color: #3F4E66; }"
+        "QListWidget::item { padding: 12px; border-bottom: 1px solid #E3EEF9; font-size: 15px; }"
+        "QListWidget::item:selected, QTableWidget::item:selected { background: #CFE0F5; color: #3F4E66; border-radius: 8px; }"
         "QHeaderView::section { background: #DCE8F7; color: #3F4E66; border: none; padding: 6px; font-weight: bold; }"
         "QTabBar::tab { background: #DCE8F7; border-radius: 10px; padding: 8px 16px; margin: 2px; }"
         "QTabBar::tab:selected { background: #A9C8EE; color: white; font-weight: bold; }"
@@ -243,19 +244,36 @@ MainWindow::MainWindow(QWidget *parent)
         QHBoxLayout *row = new QHBoxLayout;
         row->setSpacing(14);
 
+        // Pomodoro timer + Cinnamoroll beside it
         QVBoxLayout *c2;
         QFrame *pomo = makeCard("Pomodoro timer", c2);
+
+        QHBoxLayout *pomoRow = new QHBoxLayout;
+        QVBoxLayout *timerCol = new QVBoxLayout;
+
         ui->timerLabel->setAlignment(Qt::AlignCenter);
         ui->timerLabel->setStyleSheet("font-size: 56px; font-weight: bold; color: #6F9AD3;");
-        c2->addWidget(ui->timerLabel);
-        c2->addWidget(new QLabel("Study minutes:"));
+        timerCol->addWidget(ui->timerLabel);
+        timerCol->addWidget(new QLabel("Study minutes:"));
         ui->minutesBox->setSuffix(" min");
         ui->minutesBox->setButtonSymbols(QAbstractSpinBox::NoButtons);
-        c2->addWidget(ui->minutesBox);
+        timerCol->addWidget(ui->minutesBox);
+
         QHBoxLayout *pb = new QHBoxLayout;
         pb->addWidget(ui->startButton);
         pb->addWidget(ui->resetButton);
-        c2->addLayout(pb);
+        timerCol->addLayout(pb);
+
+        QLabel *cinnamoroll = new QLabel;
+        cinnamoroll->setPixmap(QPixmap("cinnamoroll.png").scaled(140, 140, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+        cinnamoroll->setAlignment(Qt::AlignCenter);
+
+        cinnamoroll->setStyleSheet("background: transparent;");
+
+        pomoRow->addLayout(timerCol, 3);
+        pomoRow->addWidget(cinnamoroll, 1);
+        c2->addLayout(pomoRow);
+
         row->addWidget(pomo, 3);
 
         QVBoxLayout *c3;
@@ -266,8 +284,18 @@ MainWindow::MainWindow(QWidget *parent)
         row->addWidget(calc, 2);
 
         page->addLayout(row);
+
+        QVBoxLayout *c4;
+        QFrame *quoteCard = makeCard("daily reminder", c4);
+        QLabel *quote = new QLabel("“small steps every day add up to big results.” ♡");
+        quote->setStyleSheet("font-size: 15px; color: #5C86BE; font-style: italic;");
+        c4->addWidget(quote);
+        page->addWidget(quoteCard);
+
         page->addStretch();
     }
+
+
 
     // ---------- SUBJECTS ----------
     {
@@ -372,6 +400,13 @@ MainWindow::MainWindow(QWidget *parent)
         QFrame *bySubject = makeCard("Progress by subject", c2);
         c2->addWidget(ui->subjectProgressList);
         page->addWidget(bySubject, 1);
+
+        QLabel *miffy = new QLabel;
+        miffy->setPixmap(QPixmap("miffy.png").scaled(90, 90, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+        miffy->setAlignment(Qt::AlignCenter);
+
+        miffy->setStyleSheet("background: transparent;");
+        page->addWidget(miffy);
     }
 
     resize(1050, 720);
