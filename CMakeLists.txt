@@ -14,6 +14,8 @@ qt_add_executable(study_mate
     progress_tracker.cpp
     progress_tracker.h
     structures.h
+    data.cpp
+    data.h
 )
 
 target_link_libraries(study_mate
